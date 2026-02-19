@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:local_storage_sqlite/db/db_helper.dart';
 import 'package:local_storage_sqlite/view/add_note_screen.dart';
-import 'package:local_storage_sqlite/view/db_helper.dart';
 
-// ignore: must_be_immutable
 class ViewNoteScreen extends StatefulWidget {
   ViewNoteScreen({super.key});
 
@@ -11,83 +10,88 @@ class ViewNoteScreen extends StatefulWidget {
 }
 
 class _ViewNoteScreenState extends State<ViewNoteScreen> {
-  List<Map<String,dynamic>> listNote = [];
+  List<Map<String, dynamic>> listNote = [];
 
-  Future<void> getData()async{
-    listNote = await DbHelper.getNote();
-    setState(() {
-      
-    });
+  Future<void> getData() async {
+    listNote = await DbHepler.getNote();
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    getData();
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
-        title: Text("Text Note", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text("Keep Note", style: TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
       ),
       body: ListView.builder(
         itemCount: listNote.length,
         itemBuilder: (context, index) {
           final note = listNote[index];
-          return Container(
-            margin: EdgeInsets.all(10),
-            width: double.infinity,
-            height: 150,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: Colors.white,
-              boxShadow: [
-                // ignore: deprecated_member_use
-                BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 5),
-              ],
-            ),
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          int id = listNote[index]['id'];
+          return Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Dismissible(
+              key: Key(index.toString()),
+              direction: DismissDirection.endToStart,
+              background: Container(color: const Color.fromARGB(255, 140, 36, 29)),
+              onDismissed: (direction) {
+                DbHepler.deleteNote(id);
+              },
+              child: Container(
+                width: double.infinity,
+                height: 120,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.3),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
                     children: [
-                      Text(
-                        "${note['position']}",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
-                      Text(
-                        '${note['skill']}',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "${note['position']}",
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text("${note['skill']}"),
+                          Spacer(),
+                          Text("${note['date']}"),
+                        ],
                       ),
                       Spacer(),
-                      Text('${note['date']}', style: TextStyle()),
+                      Column(
+                        children: [
+                          Text(
+                            "${note['category']}",
+                            style: TextStyle(fontSize: 18),
+                          ),
+                          Spacer(),
+                          IconButton(
+                            onPressed: () {},
+                            icon: Icon(Icons.edit, color: Colors.blue),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
-                Spacer(),
-                Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    children: [
-                      Text(
-                        '${note['categories']}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
-                      Spacer(),
-                      IconButton(
-                        onPressed: () {},
-                        icon: Icon(Icons.edit_outlined, color: Colors.blue),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           );
         },
